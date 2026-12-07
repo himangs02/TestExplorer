@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation'
 import { ArrowLeft, Building2, Lock, Mail, User } from 'lucide-react'
 import Link from 'next/link'
 import bcrypt from 'bcryptjs'
+import SchoolMessageRoleSelector from '@/components/admin/school-message-role-selector'
+import { normalizeMessageRole } from '@/lib/school-message'
 
 export default function AddSchoolPage() {
   
@@ -16,6 +18,11 @@ export default function AddSchoolPage() {
     const logoUrlRaw = (formData.get('logo_url') as string)?.trim() || null
     const principalImageRaw = (formData.get('principal_image') as string)?.trim() || null
     const principalMessage = (formData.get('principal_message') as string)?.trim() || null
+    const messageRole = normalizeMessageRole(formData.get('message_role') as string)
+    const messageCustomRole =
+      messageRole === 'other'
+        ? (formData.get('message_custom_role') as string)?.trim() || null
+        : null
     const adminName = formData.get('adminName') as string
     const email = (formData.get('email') as string).toLowerCase().trim()
     const password = formData.get('password') as string
@@ -61,6 +68,8 @@ export default function AddSchoolPage() {
             logo_url: getValidImageUrl(logoUrlRaw),
             principal_image: getValidImageUrl(principalImageRaw),
             principal_message: principalMessage,
+            message_role: messageRole,
+            message_custom_role: messageCustomRole,
           }
         })
 
@@ -153,12 +162,14 @@ export default function AddSchoolPage() {
               </div>
             </div>
 
+            <SchoolMessageRoleSelector />
+
             <div>
-              <label className="block text-xs font-bold text-gray-500 mb-1">Principal Image URL</label>
+              <label className="block text-xs font-bold text-gray-500 mb-1">Photo Image URL (Optional)</label>
               <input 
                 name="principal_image" 
                 type="text" 
-                placeholder="https://example.com/principal.jpg or Google Drive Link" 
+                placeholder="https://example.com/photo.jpg or Google Drive Link" 
                 className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-black outline-none" 
               />
               <p className="text-[11px] text-gray-400 mt-1 font-medium">
@@ -167,11 +178,11 @@ export default function AddSchoolPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-500 mb-1">Principal Message (Optional)</label>
+              <label className="block text-xs font-bold text-gray-500 mb-1">Message (Optional)</label>
               <textarea 
                 name="principal_message" 
                 rows={3} 
-                placeholder="Message for students from the principal..." 
+                placeholder="Message for students..." 
                 className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-black outline-none" 
               />
             </div>

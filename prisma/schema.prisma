@@ -241,6 +241,8 @@ model organizations {
   updated_at           DateTime?              @default(now())
   principal_message    String?                @db.LongText
   principal_image      String?                @db.LongText
+  message_role         String?                @default("principal")
+  message_custom_role  String?
   contact_messages     contact_messages[]
   profiles             profiles[]
   school_announcements school_announcements[]

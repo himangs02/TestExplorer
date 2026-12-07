@@ -3,6 +3,7 @@ import { Bell, Calendar, ArrowRight, Quote } from "lucide-react";
 import Image from "next/image";
 import SchoolPromo from "./school-promo";
 import PrincipalAvatar from "./principal-avatar";
+import { getSchoolMessageRoleLabel, getSchoolMessageTitle } from "@/lib/school-message";
 
 // Helper function to handle Google Drive links
 const getValidImageUrl = (url?: string | null) => {
@@ -28,6 +29,8 @@ export default async function SchoolUpdates({ school }: { school: any }) {
   const list = announcements || [];
   // Duplicate list for seamless infinite scrolling
   const scrollingList = [...list, ...list];
+  const deskTitle = getSchoolMessageTitle(school.message_role, school.message_custom_role);
+  const roleLabel = getSchoolMessageRoleLabel(school.message_role, school.message_custom_role);
 
   return (
     <div className="bg-gray-50 pb-8 sm:pb-12">
@@ -49,9 +52,11 @@ export default async function SchoolUpdates({ school }: { school: any }) {
                   <PrincipalAvatar
                     src={getValidImageUrl(school.principal_image)}
                     schoolName={school.name}
+                    title={deskTitle}
+                    alt={roleLabel}
                   />
                   <div className="mt-4 text-center">
-                    <h4 className="font-bold text-gray-900 text-base">Principal&apos;s Desk</h4>
+                    <h4 className="font-bold text-gray-900 text-base">{deskTitle}</h4>
                     <p className="text-xs font-medium text-blue-600">{school.name}</p>
                   </div>
                 </div>

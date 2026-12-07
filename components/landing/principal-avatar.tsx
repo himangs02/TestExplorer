@@ -5,10 +5,14 @@ import { User } from 'lucide-react';
 
 export default function PrincipalAvatar({
   src,
-  schoolName
+  schoolName,
+  title = "Principal's Desk",
+  alt = "Principal",
 }: {
   src?: string | null;
   schoolName: string;
+  title?: string;
+  alt?: string;
 }) {
   const [imgStatus, setImgStatus] = useState<'loading' | 'loaded' | 'error'>(
     src ? 'loading' : 'error'
@@ -53,7 +57,7 @@ export default function PrincipalAvatar({
         <img
           ref={imgRef}
           src={src}
-          alt="Principal"
+          alt={alt}
           className={`w-full h-auto max-h-[350px] object-contain block rounded-xl transition-opacity duration-300 ${
             imgStatus === 'loaded' ? 'opacity-100' : 'opacity-0'
           }`}
@@ -73,7 +77,7 @@ export default function PrincipalAvatar({
           <div className="w-16 h-16 rounded-full bg-white shadow-md flex items-center justify-center text-blue-600 mb-2 border border-blue-100">
             <User className="w-8 h-8" />
           </div>
-          <span className="text-xs font-bold text-slate-700 tracking-wider">Principal&apos;s Desk</span>
+          <span className="text-xs font-bold text-slate-700 tracking-wider text-center">{title}</span>
           <span className="text-[10px] text-slate-400 font-medium truncate max-w-[140px] text-center mt-0.5">
             {schoolName}
           </span>

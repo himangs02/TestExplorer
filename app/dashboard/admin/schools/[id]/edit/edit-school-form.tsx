@@ -6,13 +6,27 @@ import { toast } from 'sonner'
 import { Save, Loader2, Building, Image as ImageIcon, User } from 'lucide-react'
 import { updateSchoolAction } from '../../actions'
 import ImageUpload from '@/components/ui/ImageUpload'
+import SchoolMessageRoleSelector from '@/components/admin/school-message-role-selector'
+import {
+  SchoolMessageRole,
+  getSchoolMessageRoleLabel,
+  getSchoolMessageTitle,
+  normalizeMessageRole,
+} from '@/lib/school-message'
 
 export default function EditSchoolForm({ school }: { school: any }) {
   const [isPending, setIsPending] = useState(false)
   const [currentHero, setCurrentHero] = useState(school.hero_image_url || '')
   const [currentLogo, setCurrentLogo] = useState(school.logo_url || '')
   const [currentImage, setCurrentImage] = useState(school.principal_image || '')
+  const [messageRole, setMessageRole] = useState<SchoolMessageRole>(() =>
+    normalizeMessageRole(school.message_role)
+  )
+  const [customRole, setCustomRole] = useState<string>(school.message_custom_role || '')
   const router = useRouter()
+
+  const roleLabel = getSchoolMessageRoleLabel(messageRole, customRole)
+  const sectionTitle = getSchoolMessageTitle(messageRole, customRole)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -126,31 +140,40 @@ export default function EditSchoolForm({ school }: { school: any }) {
         </div>
       </div>
 
-      {/* Section 3: Principal's Desk */}
+      {/* Section 3: Leadership Message / Desk */}
       <div className="space-y-4 pt-2">
         <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-          <User className="w-5 h-5 text-emerald-600" /> Principal&apos;s Desk
+          <User className="w-5 h-5 text-emerald-600" /> {sectionTitle}
         </h2>
+
+        <SchoolMessageRoleSelector
+          defaultRole={school.message_role}
+          defaultCustomRole={school.message_custom_role}
+          onRoleChange={(nextRole, nextCustomRole) => {
+            setMessageRole(nextRole)
+            setCustomRole(nextCustomRole)
+          }}
+        />
 
         <div className="p-5 bg-gray-50/70 rounded-2xl border border-gray-200/80 space-y-2">
           <ImageUpload 
-            label="Principal Photo"
+            label={`${roleLabel} Photo`}
             value={currentImage}
             onChange={setCurrentImage}
           />
           <p className="text-xs text-gray-500">
-            Upload the principal&apos;s portrait photo or paste an image link.
+            Upload the {roleLabel.toLowerCase()}&apos;s portrait photo or paste an image link.
           </p>
         </div>
 
         <div>
-          <label className="block text-sm font-bold text-gray-800 mb-1.5">Principal Message</label>
+          <label className="block text-sm font-bold text-gray-800 mb-1.5">{roleLabel} Message</label>
           <textarea 
             name="principal_message" 
             defaultValue={school.principal_message || ''}
             rows={5}
             className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-black outline-none transition-all text-sm font-medium"
-            placeholder="A message to students and parents from the principal..."
+            placeholder={`A message to students and parents from the ${roleLabel.toLowerCase()}...`}
           />
         </div>
       </div>

@@ -3,6 +3,7 @@
 import { prisma } from '@/lib/prisma'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { normalizeMessageRole } from '@/lib/school-message'
 
 // --- DELETE SCHOOL ---
 export async function deleteSchoolAction(formData: FormData): Promise<any> {
@@ -138,6 +139,11 @@ export async function updateSchoolAction(formData: FormData): Promise<any> {
   const logo_url = (formData.get('logo_url') as string)?.trim() || null
   const principal_image = (formData.get('principal_image') as string)?.trim() || null
   const principal_message = (formData.get('principal_message') as string)?.trim() || null
+  const message_role = normalizeMessageRole(formData.get('message_role') as string)
+  const message_custom_role =
+    message_role === 'other'
+      ? (formData.get('message_custom_role') as string)?.trim() || null
+      : null
 
   try {
     const updated = await prisma.organizations.update({
@@ -149,7 +155,9 @@ export async function updateSchoolAction(formData: FormData): Promise<any> {
         hero_image_url: getValidImageUrl(hero_image_url),
         logo_url: getValidImageUrl(logo_url),
         principal_image: getValidImageUrl(principal_image),
-        principal_message
+        principal_message,
+        message_role,
+        message_custom_role,
       }
     })
 
