@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
+import { pushLeadToEnrolix } from '@/lib/enrolix'
 import bcrypt from 'bcryptjs'
 
 export async function signup(formData: FormData) {
@@ -108,6 +109,18 @@ export async function signup(formData: FormData) {
         skipDuplicates: true,
       })
     }
+
+    await pushLeadToEnrolix({
+      name: fullName,
+      phone,
+      email,
+      programme: `${studentClass} - ${stream}`,
+      city,
+      source: 'TestExplorer',
+      medium: 'Website',
+      campaign: 'User Signup',
+      message: schoolName ? `School: ${schoolName}, State: ${state}` : `State: ${state}`,
+    })
 
     return { success: true }
   } catch (error: any) {
